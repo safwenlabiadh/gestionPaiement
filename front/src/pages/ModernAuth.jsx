@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { Container, Row, Col, Card, Form, InputGroup } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, InputGroup, Button } from 'react-bootstrap';
 import CreateFormateurForm from "./CreateFormateurForm";
 import CreateCoordinateurForm from "./CreateCoordinateurForm";
 
@@ -10,7 +10,7 @@ const ModernAuth = () => {
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -26,11 +26,21 @@ const ModernAuth = () => {
     fonction: '',
     specialite: ''
   });
-  
+
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === "banque") {
+      setFormData({
+        ...formData,
+        banque: value,
+        banque_autre: value === "Autre" ? formData.banque_autre : ""
+      });
+      return;
+    }
+
+    setFormData({ ...formData, [name]: value });
   };
 
   const handleSubmit = async (e) => {
@@ -46,11 +56,14 @@ const ModernAuth = () => {
       setMessage("");
       setErrors({});
 
-      const response = await axios.post("http://localhost:5000/api/register", formData);
+      const response = await axios.post(
+        "http://localhost:5000/api/register",
+        formData
+      );
 
-      console.log("Réponse backend :", response.data);
       alert("Compte créé avec succès !");
       navigate("/login");
+
       setFormData({
         name: '',
         email: '',
@@ -68,7 +81,6 @@ const ModernAuth = () => {
       });
 
     } catch (error) {
-      console.error("Erreur :", error);
       if (error.response?.data?.errors) {
         setErrors(error.response.data.errors);
       } else if (error.response?.data?.message) {
@@ -81,24 +93,35 @@ const ModernAuth = () => {
     }
   };
 
+  const handleReturnToHome = () => {
+    navigate("/");
+  };
+
   return (
-    <div className="modern-auth-container">
+    <div>
       <Container fluid>
         <Row className="justify-content-center align-items-center vh-100">
           <Col xl={6} lg={7} md={9}>
+
+            {/* Retour */}
+            <div className="mt-3 mb-3">
+              <Button variant="outline-secondary" onClick={handleReturnToHome} className="d-flex align-items-center">
+                <i className="bi bi-arrow-left me-2"></i>
+                Retour à l'accueil
+              </Button>
+            </div>
+
             <Card className="glass-card p-4">
               <div className="text-center mb-4">
                 <h4 className="fw-bold text-dark">
                   <i className="bi bi-person-plus me-2"></i>
                   Créer un compte
                 </h4>
-                <p className="text-muted">
-                  Remplissez le formulaire pour créer votre compte
-                </p>
+                <p className="text-muted">Remplissez le formulaire pour créer votre compte</p>
               </div>
 
               <Form onSubmit={handleSubmit}>
-                
+
                 {/* TYPE UTILISATEUR */}
                 <Form.Group className="mb-3">
                   <Form.Label className="fw-semibold">
@@ -122,7 +145,7 @@ const ModernAuth = () => {
                   </InputGroup>
                 </Form.Group>
 
-                {/* FORMULAIRE FORMATEUR */}
+                {/* FORMATEUR */}
                 {formData.userType === "formateur" && (
                   <CreateFormateurForm
                     formData={formData}
@@ -131,7 +154,7 @@ const ModernAuth = () => {
                   />
                 )}
 
-                {/* FORMULAIRE COORDINATEUR */}
+                {/* COORDINATEUR */}
                 {formData.userType === "coordinateur" && (
                   <CreateCoordinateurForm
                     formData={formData}
@@ -158,7 +181,7 @@ const ModernAuth = () => {
                   </InputGroup>
                 </Form.Group>
 
-                {/* MOT DE PASSE */}
+                {/* MDP */}
                 <Form.Group className="mb-3">
                   <Form.Label>Mot de passe</Form.Label>
                   <InputGroup>
@@ -170,12 +193,13 @@ const ModernAuth = () => {
                       name="password"
                       value={formData.password}
                       onChange={handleChange}
+                      placeholder="Entrez votre mot de passe"
                       required
                     />
                   </InputGroup>
                 </Form.Group>
 
-                {/* CONFIRMATION */}
+                {/* CONFIRM */}
                 <Form.Group className="mb-4">
                   <Form.Label>Confirmer mot de passe</Form.Label>
                   <InputGroup>
@@ -187,6 +211,7 @@ const ModernAuth = () => {
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleChange}
+                      placeholder="Confirmez votre mot de passe"
                       required
                     />
                   </InputGroup>

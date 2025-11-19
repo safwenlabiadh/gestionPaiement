@@ -1,17 +1,17 @@
-import { Form, InputGroup, Row, Col } from 'react-bootstrap';
+import { Form, InputGroup, Row, Col } from "react-bootstrap";
 
 const CreateCoordinateurForm = ({ formData, handleChange }) => {
   return (
     <div className="coordinateur-form-section">
-     
-
+      {/* Informations Bancaires */}
       <div className="bank-info-section mt-4">
         <h6 className="section-title mb-4 text-primary">
           <i className="bi bi-bank me-2"></i>
           Informations Bancaires
         </h6>
-        
+
         <Row>
+          {/* RIB */}
           <Col md={8}>
             <Form.Group className="mb-3">
               <Form.Label className="fw-semibold">
@@ -26,19 +26,31 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
                   type="text"
                   name="rib"
                   className="modern-input"
-                  value={formData.rib}
-                  onChange={handleChange}
+                  value={
+                    formData.rib
+                      ?.replace(/\D/g, "")
+                      .slice(0, 20)
+                      .replace(/(.{4})/g, "$1 ")
+                      .trim() || ""
+                  }
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/\D/g, "");
+                    if (raw.length <= 20) {
+                      handleChange({ target: { name: "rib", value: raw } });
+                    }
+                  }}
                   placeholder="20 caractères du RIB"
-                  maxLength="20"
+                  maxLength="24" // 20 chiffres + espaces auto
                   required
                 />
               </InputGroup>
               <Form.Text className="text-muted">
-                Format: 20 caractères sans espaces
+                Format: 20 chiffres (sans espaces)
               </Form.Text>
             </Form.Group>
           </Col>
 
+          {/* Banque */}
           <Col md={4}>
             <Form.Group className="mb-3">
               <Form.Label className="fw-semibold">
@@ -57,13 +69,13 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
                   required
                 >
                   <option value="">Choisir la banque</option>
-                  <option value="BMCE">BH</option>
-                  <option value="Attijariwafa Bank">AttijariBank</option>
-                  <option value="BMCI">STB</option>
-                  <option value="Société Générale">ATB</option>
-                  <option value="Crédit du Maroc">BNA</option>
-                  <option value="CIH">UIB</option>
-                  <option value="Banque Populaire">ZITOUNA</option>
+                  <option value="BH">BH</option>
+                  <option value="AttijariBank">AttijariBank</option>
+                  <option value="STB">STB</option>
+                  <option value="ATB">ATB</option>
+                  <option value="BNA">BNA</option>
+                  <option value="UIB">UIB</option>
+                  <option value="ZITOUNA">Zitouna</option>
                   <option value="Autre">Autre</option>
                 </Form.Select>
               </InputGroup>
@@ -71,7 +83,7 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
           </Col>
         </Row>
 
-        
+        {/* Banque Autre */}
         {formData.banque === "Autre" && (
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">
@@ -86,6 +98,8 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
                 type="text"
                 name="banque_autre"
                 className="modern-input"
+                value={formData.banque_autre}
+                onChange={handleChange}
                 placeholder="Précisez le nom de votre banque"
               />
             </InputGroup>
@@ -93,12 +107,14 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
         )}
       </div>
 
-       <h6 className="section-title mb-4 text-primary">
+      {/* Informations Coordinateur */}
+      <h6 className="section-title mb-4 text-primary mt-4">
         <i className="bi bi-person-badge me-2"></i>
         Informations du Coordinateur
       </h6>
-      
+
       <Row>
+        {/* CIN */}
         <Col md={6}>
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">
@@ -114,17 +130,21 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
                 name="cin"
                 className="modern-input"
                 value={formData.cin}
-                onChange={handleChange}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/\D/g, "");
+                  if (raw.length <= 8) {
+                    handleChange({ target: { name: "cin", value: raw } });
+                  }
+                }}
                 placeholder="Numéro de CIN"
                 required
               />
             </InputGroup>
-            <Form.Text className="text-muted">
-              Format: 8 chiffres 
-            </Form.Text>
+            <Form.Text className="text-muted">Format: 8 chiffres</Form.Text>
           </Form.Group>
         </Col>
 
+        {/* Fonction */}
         <Col md={6}>
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">
@@ -150,6 +170,7 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
       </Row>
 
       <Row>
+        {/* Nom */}
         <Col md={6}>
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">
@@ -173,6 +194,7 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
           </Form.Group>
         </Col>
 
+        {/* Prénom */}
         <Col md={6}>
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">
@@ -199,6 +221,5 @@ const CreateCoordinateurForm = ({ formData, handleChange }) => {
     </div>
   );
 };
-
 
 export default CreateCoordinateurForm;

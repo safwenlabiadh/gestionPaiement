@@ -2,7 +2,7 @@ const Coordinateur = require("../models/Coordinateur");
 
 exports.register = async (req, res) => {
   try {
-    const { cin, nom, prenom, fonction, rib, banque, email, pwd } = req.body;
+    const { cin, nom, prenom, fonction, rib, banque, email, password } = req.body;
     const c = await Coordinateur.create({
       cin,
       nom,
@@ -11,7 +11,7 @@ exports.register = async (req, res) => {
       rib,
       banque,
       email,
-      pwd,
+      password,
     });
     res.json(c);
   } catch (error) {
@@ -20,10 +20,10 @@ exports.register = async (req, res) => {
 };
 
 exports.login = async (req, res) => {
-  const { email, pwd } = req.body;
+  const { email, password } = req.body;
   const user = await Coordinateur.findOne({ email });
   if (!user) return res.status(404).json({ message: "Email incorrect" });
-  if (pwd !== user.pwd)
+  if (password !== user.password)
     return res.status(400).json({ message: "Mot de passe incorrect" });
   res.json(user);
 };
